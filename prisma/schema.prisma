@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id               Int                @id @default(autoincrement())
+  email            String             @unique
+  passwordHash     String             @map("password_hash")
+  firstName        String             @map("first_name")
+  lastName         String             @map("last_name")
+  isActive         Boolean?           @default(true) @map("is_active")
+  createdAt        DateTime?          @default(now()) @map("created_at")
+  updatedAt        DateTime?          @default(now()) @map("updated_at")
+  approvals        Approval[]
+  roleAssignments  RoleAssignment[]
+  students         Student[]
+
+  @@map("users")
+}
+
+model Role {
+  id               Int                @id @default(autoincrement())
+  name             String             @unique
+  description      String?
+  approvals        Approval[]
+  roleAssignments  RoleAssignment[]
+
+  @@map("roles")
+}
+
+model Department {
+  id               Int                @id @default(autoincrement())
+  name             String             @unique
+  description      String?
+  approvals        Approval[]
+  roleAssignments  RoleAssignment[]
+  students         Student[]
+
+  @@map("departments")
+}
+
+model RoleAssignment {
+  id            Int          @id @default(autoincrement())
+  userId        Int          @map("user_id")
+  roleId        Int          @map("role_id")
+  departmentId  Int?         @map("department_id")
+  sessionId     Int?         @map("session_id")
+  subject       String?
+  department    Department?  @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  role          Role         @relation(fields: [roleId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user          User         @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("role_assignments")
+}
+
+model Student {
+  id             Int         @id @default(autoincrement())
+  userId         Int         @map("user_id")
+  rollNo         String      @unique @map("roll_no")
+  departmentId   Int         @map("department_id")
+  isFinalYear    Boolean?    @default(false) @map("is_final_year")
+  usesTransport  Boolean?    @default(false) @map("uses_transport")
+  requests       Request[]
+  department     Department  @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user           User        @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("students")
+}
+
+model Session {
+  id         Int        @id @default(autoincrement())
+  name       String     @unique
+  startDate  DateTime   @map("start_date")
+  endDate    DateTime   @map("end_date")
+  isActive   Boolean?   @default(true) @map("is_active")
+  createdAt  DateTime?  @default(now()) @map("created_at")
+  requests   Request[]
+
+  @@map("sessions")
+}
+
+model Request {
+  id               Int         @id @default(autoincrement())
+  studentId        Int         @map("student_id")
+  sessionId        Int?        @map("session_id")
+  type             String
+  status           String
+  declarationPath  String?     @map("declaration_path")
+  createdAt        DateTime?   @default(now()) @map("created_at")
+  updatedAt        DateTime?   @default(now()) @map("updated_at")
+  approvals        Approval[]
+  session          Session?    @relation(fields: [sessionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  student          Student     @relation(fields: [studentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("requests")
+}
+
+model Approval {
+  id            Int          @id @default(autoincrement())
+  requestId     Int          @map("request_id")
+  departmentId  Int?         @map("department_id")
+  roleId        Int?         @map("role_id")
+  approverId    Int?         @map("approver_id")
+  subject       String?
+  status        String
+  remarks       String?
+  actionedAt    DateTime?    @map("actioned_at")
+  updatedAt     DateTime?    @default(now()) @map("updated_at")
+  user          User?        @relation(fields: [approverId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  role          Role?        @relation(fields: [roleId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  department    Department?  @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  request       Request      @relation(fields: [requestId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("approvals")
+}

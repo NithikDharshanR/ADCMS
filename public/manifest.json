@@ -1,0 +1,17 @@
+{
+  "name": "ADCM | Digital Clearance Portal",
+  "short_name": "ADCM",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f9fafb",
+  "theme_color": "#2563eb",
+  "description": "Advanced Digital Clearance Management System for students and staff.",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/1160/1160358.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

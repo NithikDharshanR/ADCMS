@@ -1,0 +1,5 @@
+{
+  "name": "Automated Dues Clearance Management System",
+  "description": "A digital system for student No Due clearance with approval workflows, supporting Bonafide and Exam Session requests.",
+  "requestFramePermissions": []
+}

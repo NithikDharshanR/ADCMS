@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in your environment}
+      - JWT_EXPIRES_IN=24h
+      - DATABASE_URL=file:./database.sqlite
+    volumes:
+      - ./database.sqlite:/app/database.sqlite
+    restart: always
